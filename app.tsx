@@ -1,4 +1,5 @@
 import { readData, signal, type Element } from "ziran";
+import { Typography } from "ziran/mui/material";
 import { languageCodes, languageDirections } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
 import {
@@ -127,7 +128,9 @@ function ListsApp() {
       {accountPage.value ?? (
         <div className="lists-standalone">
           <header className="lists-profile-bar">
-            <h1>{t(locale, "tab_elist")}</h1>
+            <Typography component="h1" variant="h6">
+              {t(locale, "tab_elist")}
+            </Typography>
             <button
               id="lists-account"
               aria-label={t(locale, "account_label")}
