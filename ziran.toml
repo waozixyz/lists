@@ -7,7 +7,7 @@ ui = true
 
 [dependencies]
 "waozi/entity" = "3f55169da55169ae608f81fc12f240b4175f7809"
-"waozi/printing" = "99cb9f59f830771778a304406a7d10835a42a93b"
+"waozi/printing" = "569ce985b72246f992caceace548412f9768e3c1"
 "ziran/argon2id" = "005aa8b7d57b9d0c572d4557ee3144875724e9a8"
 "ziran/bytes" = "dc01e6cc8c3a9432ac8c7681643b097240e977b7"
 "ziran/clipboard" = "31eb801e947c4b207787d5140bfe834d2d6f5c0b"
