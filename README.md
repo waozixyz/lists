@@ -3,7 +3,7 @@
 Keep everyday tasks in named lists, add notes and priorities, and check things off.
 Use Lists on its own or inside Breeze with the same interface.
 
-Open Print to arrange tasks, blank checkboxes and writing space in Waozi Printing.
+Open the configure icon, then Print, to arrange tasks, blank checkboxes and writing space in Waozi Printing.
 The currently selected list is prefilled; other lists remain available in Print.
 The same settings are used by Diary, including A5 booklets and separate cover,
 front and back passes for independently stapled parts.

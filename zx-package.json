@@ -22,7 +22,8 @@
     "ziran/storage": "latest",
     "ziran/mui": "latest",
     "ziran/i18n": "latest",
-    "ziran/json": "latest"
+    "ziran/json": "latest",
+    "ziran/icons": "latest"
   },
   "assets": [
     "view.css",

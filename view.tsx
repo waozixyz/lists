@@ -7,9 +7,10 @@ import {
   Checkbox,
   ListItemButton,
   Alert,
-  LinearProgress,
+  LinearProgress
 } from "ziran/mui/material";
 import { randomId } from "ziran";
+import { Settings2 } from "ziran/icons/lucide-react";
 import type { ListsSession } from "./session";
 import { t } from "./locale";
 import type { Task, TaskList } from "./model";
@@ -45,7 +46,7 @@ export function ListsView(props: {
     expanded,
     choose,
     pollLists,
-    save: write,
+    save: write
   } = props.session;
   const renderScope = scope.value;
   const save = (next: TaskList[], deleting: boolean) =>
@@ -72,20 +73,15 @@ export function ListsView(props: {
   const settings = mode.value === "settings";
   function replace(next: Task[], deleting: boolean) {
     return save(
-      data.map((item) =>
-        item.id === active.id ? { ...item, tasks: next } : item,
-      ),
-      deleting,
+      data.map((item) => (item.id === active.id ? { ...item, tasks: next } : item)),
+      deleting
     );
   }
   function add() {
     const title = draft.value.trim();
     if (
       title &&
-      replace(
-        [...tasks, { id: randomId(), title, note: "", done: false }],
-        false,
-      )
+      replace([...tasks, { id: randomId(), title, note: "", done: false }], false)
     ) {
       draft.value = "";
     }
@@ -119,11 +115,9 @@ export function ListsView(props: {
     if (
       replace(
         tasks.map((item) =>
-          item.id === task.id
-            ? { ...task, title, note: note.value.trim() }
-            : item,
+          item.id === task.id ? { ...task, title, note: note.value.trim() } : item
         ),
-        false,
+        false
       )
     ) {
       mode.value = "";
@@ -151,18 +145,13 @@ export function ListsView(props: {
             }}
           />
           <div className="mui-row">
-            <Typography
-              component="span"
-              variant="body2"
-              className="breeze-expand"
-            >
+            <Typography component="span" variant="body2" className="breeze-expand">
               {text("elist_priority_label")}
             </Typography>
             <Button
               variant="outlined"
               onClick={() => {
-                priority.value =
-                  alphabet[alphabet.indexOf(priority.value) + 1] ?? "";
+                priority.value = alphabet[alphabet.indexOf(priority.value) + 1] ?? "";
               }}
             >
               {priority.value || "–"}
@@ -185,7 +174,7 @@ export function ListsView(props: {
                 if (
                   replace(
                     tasks.filter((item) => item.id !== task.id),
-                    true,
+                    true
                   )
                 ) {
                   mode.value = "";
@@ -222,10 +211,8 @@ export function ListsView(props: {
           checked={task.done}
           onChange={(_, done: boolean) =>
             replace(
-              tasks.map((item) =>
-                item.id === task.id ? { ...item, done } : item,
-              ),
-              false,
+              tasks.map((item) => (item.id === task.id ? { ...item, done } : item)),
+              false
             )
           }
         />
@@ -250,18 +237,6 @@ export function ListsView(props: {
   return (
     <section className="lists-app mui-stack" onFrame={pollLists}>
       <div className="mui-row lists-tabs">
-        {props.onPrint ? (
-          <IconButton aria-label={text("print_label")} onClick={props.onPrint}>
-            <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M6 9V3h12v6M6 17H4V9h16v8h-2M6 14h12v7H6z"
-                fill="none"
-                stroke="currentColor"
-                stroke-width={1.7}
-              />
-            </svg>
-          </IconButton>
-        ) : undefined}
         {data.map((item) => (
           <Button
             key={item.id}
@@ -282,9 +257,7 @@ export function ListsView(props: {
           +
         </IconButton>
       </div>
-      {failed.value ? (
-        <Alert severity="error">{text("write_error")}</Alert>
-      ) : undefined}
+      {failed.value ? <Alert severity="error">{text("write_error")}</Alert> : undefined}
       {adding || settings ? (
         <Card variant="outlined" className="mui-stack">
           <Typography component="h2" variant="h6">
@@ -319,15 +292,35 @@ export function ListsView(props: {
             </Button>
           </div>
           {settings ? (
-            <Button
-              color="error"
+            <div className="mui-row">
+              {props.onPrint ? (
+                <IconButton
+                  aria-label={text("print_label")}
+                  onClick={() => {
+                    mode.value = "";
+                    props.onPrint?.();
+                  }}
+                >
+                  <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M6 9V3h12v6M6 17H4V9h16v8h-2M6 14h12v7H6z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width={1.7}
+                    />
+                  </svg>
+                </IconButton>
+              ) : undefined}
+              <Button
+                color="error"
 
-              onClick={() => {
-                mode.value = "delete";
-              }}
-            >
-              {text("elist_delete_list")}
-            </Button>
+                onClick={() => {
+                  mode.value = "delete";
+                }}
+              >
+                {text("elist_delete_list")}
+              </Button>
+            </div>
           ) : undefined}
         </Card>
       ) : mode.value === "delete" ? (
@@ -351,7 +344,7 @@ export function ListsView(props: {
                 if (
                   save(
                     keep.length ? keep : [{ id: "inbox", name: "", tasks: [] }],
-                    true,
+                    true
                   )
                 ) {
                   choose("");
@@ -378,7 +371,7 @@ export function ListsView(props: {
                 mode.value = "settings";
               }}
             >
-              •••
+              <Settings2 />
             </IconButton>
           </div>
           <div className="mui-row lists-add">

@@ -12,7 +12,6 @@
   min-width: 0;
 }
 .lists-app .lists-task {
-  border-bottom: 1px solid var(--mui-divider);
   gap: 4px;
 }
 .lists-task .mui-choice {
@@ -34,5 +33,10 @@
   text-decoration: line-through;
 }
 
-.lists-app .breeze-expand { flex: 1; min-width: 0; }
-.lists-app .breeze-links { flex-wrap: wrap; }
+.lists-app .breeze-expand {
+  flex: 1;
+  min-width: 0;
+}
+.lists-app .breeze-links {
+  flex-wrap: wrap;
+}
