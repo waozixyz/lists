@@ -1,0 +1,38 @@
+.lists-app .lists-tabs {
+  overflow-x: auto;
+}
+.lists-app .lists-tabs button {
+  flex-shrink: 0;
+}
+.lists-app .lists-add {
+  align-items: flex-end;
+}
+.lists-add .mui-field {
+  flex: 1;
+  min-width: 0;
+}
+.lists-app .lists-task {
+  border-bottom: 1px solid var(--mui-divider);
+  gap: 4px;
+}
+.lists-task .mui-choice {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+.lists-app .lists-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+}
+.lists-app .lists-done {
+  color: var(--mui-text-secondary);
+  text-decoration: line-through;
+}
+
+.lists-app .breeze-expand { flex: 1; min-width: 0; }
+.lists-app .breeze-links { flex-wrap: wrap; }

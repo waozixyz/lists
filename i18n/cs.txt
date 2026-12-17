@@ -1,0 +1,26 @@
+tab_elist|Seznamy
+cancel_button|Zrušit
+save_button|Uložit
+delete_button|Smazat
+clear_button|Vymazat
+elist_default_list|Dorucene
+elist_new_list|Novy seznam
+elist_create_list|Vytvorit seznam
+elist_add_item|Pridat
+elist_delete_list|Smazat seznam
+elist_settings|Nastavení seznamu
+elist_delete_question|Smazat tento seznam?
+elist_undo|Vrátit smazání
+elist_add_item_placeholder|Přidat úkol…
+elist_item_name_placeholder|Název úkolu
+elist_new_list_placeholder|Pojmenujte nový seznam
+elist_list_name_placeholder|Název seznamu
+elist_priority_label|Priorita
+elist_edit_task|Upravit
+elist_check_task|Zaškrtnout
+review_note|Poznámka
+review_completed|Dokončeno
+local_lists|Uloženo v tomto zařízení
+write_error|Změny nelze uložit.
+print_label|Tisk
+account_label|Účet

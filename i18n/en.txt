@@ -1,0 +1,26 @@
+tab_elist|Lists
+cancel_button|Cancel
+save_button|Save
+delete_button|Delete
+clear_button|Clear
+elist_default_list|Inbox
+elist_new_list|New list
+elist_create_list|Create list
+elist_add_item|Add
+elist_delete_list|Delete list
+elist_settings|List settings
+elist_delete_question|Delete this list?
+elist_undo|Undo delete
+elist_add_item_placeholder|Add a task…
+elist_item_name_placeholder|Task name
+elist_new_list_placeholder|Name your new list
+elist_list_name_placeholder|List name
+elist_priority_label|Priority
+elist_edit_task|Edit
+elist_check_task|Check
+review_note|Note
+review_completed|Completed
+local_lists|Saved on this device
+write_error|Could not save changes.
+print_label|Print
+account_label|Account

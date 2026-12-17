@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "name": "waozi/lists",
+  "description": "Account-scoped checklists with a shared portable UI and Waozi printable layouts.",
+  "entries": {
+    "embedded": {
+      "source": "embedded.tsx",
+      "kind": "library"
+    },
+    "model": {
+      "source": "model.ts",
+      "kind": "library"
+    },
+    "session": {
+      "source": "session.ts",
+      "kind": "library"
+    }
+  },
+  "dependencies": {
+    "waozi/entity": "latest",
+    "waozi/printing": "latest",
+    "ziran/storage": "latest",
+    "ziran/mui": "latest",
+    "ziran/i18n": "latest",
+    "ziran/json": "latest"
+  },
+  "assets": [
+    "view.css",
+    "standalone.css",
+    "i18n/cs.txt",
+    "i18n/de.txt",
+    "i18n/en.txt",
+    "i18n/es.txt",
+    "i18n/fr.txt",
+    "i18n/ja.txt",
+    "i18n/ko.txt",
+    "i18n/pt.txt",
+    "i18n/ru.txt",
+    "i18n/zh.txt"
+  ]
+}

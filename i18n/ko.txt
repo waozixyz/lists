@@ -1,0 +1,26 @@
+tab_elist|목록
+cancel_button|취소
+save_button|저장
+delete_button|삭제
+clear_button|지우기
+elist_default_list|받은 편지함
+elist_new_list|새 목록
+elist_create_list|목록 만들기
+elist_add_item|추가
+elist_delete_list|목록 삭제
+elist_settings|목록 설정
+elist_delete_question|이 목록을 삭제할까요?
+elist_undo|삭제 취소
+elist_add_item_placeholder|할 일 추가…
+elist_item_name_placeholder|할 일 이름
+elist_new_list_placeholder|새 목록 이름
+elist_list_name_placeholder|목록 이름
+elist_priority_label|우선순위
+elist_edit_task|편집
+elist_check_task|완료
+review_note|메모
+review_completed|완료
+local_lists|이 기기에 저장됨
+write_error|변경 사항을 저장할 수 없습니다.
+print_label|인쇄
+account_label|계정

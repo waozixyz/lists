@@ -1,0 +1,26 @@
+tab_elist|Listes
+cancel_button|Annuler
+save_button|Enregistrer
+delete_button|Supprimer
+clear_button|Effacer
+elist_default_list|Boite de reception
+elist_new_list|Nouvelle liste
+elist_create_list|Creer la liste
+elist_add_item|Ajouter
+elist_delete_list|Supprimer la liste
+elist_settings|Paramètres de la liste
+elist_delete_question|Supprimer cette liste ?
+elist_undo|Annuler la suppression
+elist_add_item_placeholder|Ajouter une tâche…
+elist_item_name_placeholder|Nom de la tâche
+elist_new_list_placeholder|Nommez votre nouvelle liste
+elist_list_name_placeholder|Nom de la liste
+elist_priority_label|Priorité
+elist_edit_task|Modifier
+elist_check_task|Cocher
+review_note|Remarque
+review_completed|Terminé
+local_lists|Enregistrées sur cet appareil
+write_error|Impossible d’enregistrer les modifications.
+print_label|Imprimer
+account_label|Compte

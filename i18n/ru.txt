@@ -1,0 +1,26 @@
+tab_elist|Списки
+cancel_button|Отмена
+save_button|Сохранить
+delete_button|Удалить
+clear_button|Очистить
+elist_default_list|Входящие
+elist_new_list|Новый список
+elist_create_list|Создать список
+elist_add_item|Добавить
+elist_delete_list|Удалить список
+elist_settings|Настройки списка
+elist_delete_question|Удалить этот список?
+elist_undo|Отменить удаление
+elist_add_item_placeholder|Добавьте задачу…
+elist_item_name_placeholder|Название задачи
+elist_new_list_placeholder|Назовите новый список
+elist_list_name_placeholder|Название списка
+elist_priority_label|Приоритет
+elist_edit_task|Изменить
+elist_check_task|Отметить
+review_note|Заметка
+review_completed|Завершено
+local_lists|Сохранено на этом устройстве
+write_error|Не удалось сохранить изменения.
+print_label|Печать
+account_label|Учётная запись
