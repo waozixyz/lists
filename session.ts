@@ -29,6 +29,26 @@ export function createListsSession(options: ListsOptions) {
   const note = signal("");
   const priority = signal("");
   const expanded = signal(true);
+  const uiState = () => [
+    lists.value,
+    scope.value,
+    failed.value,
+    undo.value,
+    selected.value,
+    draft.value,
+    mode.value,
+    name.value,
+    note.value,
+    priority.value,
+    expanded.value,
+  ];
+  let lastUi = uiState();
+  function finishPoll(changed: boolean) {
+    const next = uiState();
+    const dirty = next.some((value, index) => value !== lastUi[index]);
+    lastUi = next;
+    return changed || dirty;
+  }
 
   function reset() {
     mode.value = "";
@@ -72,14 +92,14 @@ export function createListsSession(options: ListsOptions) {
       }
     }
     if (!key || failed.value || observed !== undefined) {
-      return changed;
+      return finishPoll(changed);
     }
     if (local.failed()) {
       failed.value = true;
-      return true;
+      return finishPoll(true);
     }
     if (!local.ready() || pending.length) {
-      return changed;
+      return finishPoll(changed);
     }
     const read = local.read(key);
     const entries = read.missing
@@ -91,7 +111,7 @@ export function createListsSession(options: ListsOptions) {
         : undefined;
     if (!entries) {
       failed.value = true;
-      return true;
+      return finishPoll(true);
     }
     observed = read.missing ? { missing: true } : { text: read.text };
     lists.value = entries.length
@@ -100,7 +120,7 @@ export function createListsSession(options: ListsOptions) {
     if (read.missing && entries.length) {
       save(entries, false);
     }
-    return true;
+    return finishPoll(true);
   }
 
   function save(

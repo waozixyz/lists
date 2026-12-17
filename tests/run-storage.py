@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the native Lists storage fixture with isolated journals and display."""
+"""Run a native Lists fixture with isolated journals and display; no GUI input."""
 import os
 from pathlib import Path
 import select
@@ -9,6 +9,7 @@ import tempfile
 import time
 
 binary = Path(sys.argv[1]).resolve()
+marker = sys.argv[2] if len(sys.argv) > 2 else "LISTS_STORAGE_COMPLETE"
 environment = dict(os.environ, HARMONY_DESKTOP_RECOVERY="0", XMODIFIERS="@im=none")
 for key in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS"):
     environment.pop(key, None)
@@ -31,11 +32,11 @@ with tempfile.TemporaryDirectory(prefix="lists-storage-") as temporary:
                             if not chunk:
                                 break
                             output.extend(chunk)
-                        if b"LISTS_STORAGE_COMPLETE" in output:
+                        if marker.encode() in output:
                             break
                     text = output.decode(errors="replace")
                     print(text[-8000:])
-                    assert "LISTS_STORAGE_COMPLETE" in text and "FAIL Lists storage" not in text
+                    assert marker in text and "FAIL Lists" not in text
                 finally:
                     app.terminate()
                     app.wait(timeout=10)

@@ -20,9 +20,15 @@ export function createEmbeddedLists(
         lists.lists.value[0];
       return {
         kind: "lists",
-        id: lists.scope.value,
+        id: lists.scope.value + ":" + (selected?.id ?? ""),
         title: selected?.name || t(locale(), "tab_elist"),
-        lists: lists.lists.value.map((list) => ({
+        lists: (selected
+          ? [
+              selected,
+              ...lists.lists.value.filter((list) => list.id !== selected.id),
+            ]
+          : []
+        ).map((list) => ({
           title: list.name || t(locale(), "elist_default_list"),
           items: list.tasks.map((task) => ({
             text: task.title + (task.note ? "\n" + task.note : ""),
