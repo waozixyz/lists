@@ -22,5 +22,4 @@ review_note|Notiz
 review_completed|Abgeschlossen
 local_lists|Auf diesem Gerät gespeichert
 write_error|Änderungen konnten nicht gespeichert werden.
-print_label|Drucken
 account_label|Konto

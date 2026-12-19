@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "waozi/lists",
-  "description": "Account-scoped checklists with a shared portable UI and Waozi printable layouts.",
+  "description": "Account-scoped checklists with a shared portable UI.",
   "entries": {
     "embedded": {
       "source": "embedded.tsx",
@@ -18,7 +18,6 @@
   },
   "dependencies": {
     "waozi/entity": "latest",
-    "waozi/printing": "latest",
     "ziran/storage": "latest",
     "ziran/mui": "latest",
     "ziran/i18n": "latest",

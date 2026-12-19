@@ -30,7 +30,6 @@ function taskPriority(title: string) {
 export function ListsView(props: {
   session: ListsSession;
   locale: number;
-  onPrint?: () => void;
 }) {
   const {
     lists,
@@ -293,27 +292,8 @@ export function ListsView(props: {
           </div>
           {settings ? (
             <div className="mui-row">
-              {props.onPrint ? (
-                <IconButton
-                  aria-label={text("print_label")}
-                  onClick={() => {
-                    mode.value = "";
-                    props.onPrint?.();
-                  }}
-                >
-                  <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M6 9V3h12v6M6 17H4V9h16v8h-2M6 14h12v7H6z"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width={1.7}
-                    />
-                  </svg>
-                </IconButton>
-              ) : undefined}
               <Button
                 color="error"
-
                 onClick={() => {
                   mode.value = "delete";
                 }}

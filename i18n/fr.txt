@@ -22,5 +22,4 @@ review_note|Remarque
 review_completed|Terminé
 local_lists|Enregistrées sur cet appareil
 write_error|Impossible d’enregistrer les modifications.
-print_label|Imprimer
 account_label|Compte

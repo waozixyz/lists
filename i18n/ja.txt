@@ -22,5 +22,4 @@ review_note|メモ
 review_completed|完了
 local_lists|このデバイスに保存
 write_error|変更を保存できませんでした。
-print_label|印刷
 account_label|アカウント

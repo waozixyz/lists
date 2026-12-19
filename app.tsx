@@ -37,7 +37,7 @@ const lists = createListsSession({
         : "local-guest"
       : undefined,
 });
-const embedded = createEmbeddedLists(lists, () => language.value);
+const embedded = createEmbeddedLists(lists);
 const language = signal(0),
   style = signal("visibility:hidden"),
   themeClass = signal("mui");
@@ -87,8 +87,7 @@ function frame(time: number): boolean {
     uiChanged = ui(time);
   }
   const listChanged = lists.pollLists();
-  const printChanged = embedded.printing.frame();
-  return uiChanged || listChanged || printChanged;
+  return uiChanged || listChanged;
 }
 
 function closeProfile() {

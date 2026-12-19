@@ -22,5 +22,4 @@ review_note|Poznámka
 review_completed|Dokončeno
 local_lists|Uloženo v tomto zařízení
 write_error|Změny nelze uložit.
-print_label|Tisk
 account_label|Účet

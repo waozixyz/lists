@@ -22,5 +22,4 @@ review_note|备注
 review_completed|已完成
 local_lists|保存在此设备上
 write_error|无法保存更改。
-print_label|打印
 account_label|账户

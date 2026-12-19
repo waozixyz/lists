@@ -22,5 +22,4 @@ review_note|Заметка
 review_completed|Завершено
 local_lists|Сохранено на этом устройстве
 write_error|Не удалось сохранить изменения.
-print_label|Печать
 account_label|Учётная запись

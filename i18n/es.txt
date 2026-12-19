@@ -22,5 +22,4 @@ review_note|Nota
 review_completed|Completado
 local_lists|Guardadas en este dispositivo
 write_error|No se pudieron guardar los cambios.
-print_label|Imprimir
 account_label|Cuenta

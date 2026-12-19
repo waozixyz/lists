@@ -22,5 +22,4 @@ review_note|Note
 review_completed|Completed
 local_lists|Saved on this device
 write_error|Could not save changes.
-print_label|Print
 account_label|Account
