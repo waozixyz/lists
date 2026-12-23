@@ -109,10 +109,32 @@ function frame() {
       session.lists.value[0].tasks[0].title === "Detached save",
       "pending save persists in its original account",
     );
-    print("LISTS_STORAGE_COMPLETE");
+    const backup: TaskList[] = [
+      { id: "inbox", name: "Inbox", tasks: document("From a backup")[0].tasks },
+      { id: "second", name: "Second", tasks: [] },
+    ];
+    check(
+      session.importLists(backup, "account-b") === undefined,
+      "a backup cannot reach another account",
+    );
+    check(session.importLists(backup, "account-a") === 1, "backup accepted");
     phase = 10;
+  } else if (
+    phase === 10 &&
+    session.listWriteResult("account-a", "ok") === "ok"
+  ) {
+    session = create();
+    phase = 11;
+  } else if (phase === 11 && ready(session)) {
+    check(
+      session.lists.value.length === 2 &&
+        session.lists.value[0].tasks[0].title === "Detached save",
+      "backup adds and keeps",
+    );
+    print("LISTS_STORAGE_COMPLETE");
+    phase = 12;
   }
-  return phase < 10;
+  return phase < 12;
 }
 export default (
   <window title="Lists storage regression" w={300} h={200}>

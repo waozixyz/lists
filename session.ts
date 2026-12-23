@@ -4,6 +4,7 @@ import {
   type DocumentWrite,
   type DocumentVersion,
 } from "ziran/storage/documents";
+import { mergeLists } from "./backup";
 import { decodeLists, type TaskList } from "./model";
 
 export interface ListsOptions {
@@ -150,6 +151,19 @@ export function createListsSession(options: ListsOptions) {
     return true;
   }
 
+  /** Adds the lists of a backup in one write, which listWriteResult settles. Returns how
+      many entries came in, or undefined when this account cannot take them now. */
+  function importLists(
+    from: TaskList[],
+    expectedScope: string,
+  ): number | undefined {
+    if (!observed || expectedScope !== scope.value) {
+      return undefined;
+    }
+    const { lists: merged, added } = mergeLists(lists.value, from);
+    return !added || save(merged, false, expectedScope) ? added : undefined;
+  }
+
   /** Resolve a host request only after its document write settles. */
   function listWriteResult(key: string, success: string): string {
     if (key !== options.scope() || key !== scope.value) {
@@ -177,6 +191,7 @@ export function createListsSession(options: ListsOptions) {
     choose,
     pollLists,
     save,
+    importLists,
     listWriteResult,
   };
 }

@@ -7,6 +7,10 @@
       "source": "embedded.tsx",
       "kind": "library"
     },
+    "backup": {
+      "source": "backup.ts",
+      "kind": "library"
+    },
     "model": {
       "source": "model.ts",
       "kind": "library"
