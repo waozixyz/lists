@@ -21,12 +21,12 @@
     }
   },
   "dependencies": {
-    "waozi/entity": "30e9e158b9b5910bd6d7697682ef060f8832e565",
-    "ziran/storage": "74720679557fb84e986c5aab6c5f4c5c0caedf5a",
-    "ziran/mui": "1082f05f0b75f8e3a421e0e1f4d108db08e90b9c",
+    "waozi/entity": "035d24112dddcacb29605bb29a83126eb25bc2b9",
+    "ziran/storage": "4c190e477d836ab1942a790bbffad3e685ac4bed",
+    "ziran/mui": "b0904a47ed06b90a7aa23d5a98416b68660e6af3",
     "ziran/i18n": "f9c2c9d2f9743c4356a94001fb1d0ea0f28f2e3b",
     "ziran/json": "eeab1d23fc428966ab54df074cdafdb57102e0e8",
-    "ziran/icons": "e2f4d2abf7d56b260f0e94e03ce975479c431b0b"
+    "ziran/icons": "13943ad7530606ea4942c8f2b2ad71f39f20aa43"
   },
   "assets": [
     "view.css",
