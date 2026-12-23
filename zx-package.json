@@ -17,7 +17,7 @@
     }
   },
   "dependencies": {
-    "waozi/entity": "127a05349176fa03ffa27875d2f66c25187d86c0",
+    "waozi/entity": "b757914dd3621f6c992fe4f1d640aecdec96ec8e",
     "ziran/storage": "8403b26fdbdbaef6afaeeed80edcdc1685370b1f",
     "ziran/mui": "6f86264d498065bb2177d47c719372f0b1c2402f",
     "ziran/i18n": "98a28488b9f7c9adf5e6e1b40ad4704a8fd41c48",
