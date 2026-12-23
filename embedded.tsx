@@ -21,3 +21,4 @@ export function EmbeddedLists(props: {
     </section>
   );
 }
+export type { OldRows, Row, TaskRow } from "./records";

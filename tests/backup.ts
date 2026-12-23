@@ -1,3 +1,4 @@
+import "./records";
 import { print } from "ziran";
 import {
   countLists,
@@ -33,7 +34,10 @@ const first = mergeLists(empty(), read);
 check("counts what came in", first.added === 6);
 check("same content", writeListsBackup(first.lists) === text);
 const again = mergeLists(first.lists, read);
-check("twice changes nothing", again.added === 0 && again.lists === first.lists);
+check(
+  "twice changes nothing",
+  again.added === 0 && again.lists === first.lists,
+);
 
 const here: TaskList[] = [
   { id: "own", name: "Mine", tasks: [task("9")] },
@@ -55,6 +59,11 @@ check(
     { id: "x", name: "Y", tasks: [] },
   ]).added === 2,
 );
+check(
+  "a moved task keeps its current list and content",
+  mergeLists(here, [{ id: "own", name: "Mine", tasks: [task("1")] }]).added ===
+    0,
+);
 check("empty", writeListsBackup(empty()) === writeListsBackup([]));
 check("empty import", mergeLists(empty(), []).added === 0);
 check("count", countLists(lists).lists === 3 && countLists(lists).tasks === 3);
@@ -70,7 +79,8 @@ for (const broken of [
 }
 check(
   "unknown fields",
-  readListsBackup('{"version":1,"new":1,"lists":[{"id":"a","name":"","tasks":[],"x":2}]}')
-    ?.length === 1,
+  readListsBackup(
+    '{"version":1,"new":1,"lists":[{"id":"a","name":"","tasks":[],"x":2}]}',
+  )?.length === 1,
 );
 print("PASS Lists backup");

@@ -1,24 +1,32 @@
 import { signal } from "ziran";
-import {
-  documents,
-  type DocumentWrite,
-  type DocumentVersion,
-} from "ziran/storage/documents";
+import { documents } from "ziran/storage/documents";
+import { connectLists, signedInAccount } from "./account";
+import { createListsStore, type ListsStore } from "./store";
+import type { OldRows } from "./records";
+import type { Task, TaskList } from "./model";
 import { mergeLists } from "./backup";
-import { decodeLists, type TaskList } from "./model";
 
 export interface ListsOptions {
   /** Undefined while the host account is unavailable. */
   scope: () => string | undefined;
   namespace?: string;
+  /** Read at each poll. Pausing only stops the network. */
+  syncEnabled?: () => boolean;
+  /** Timestamped SQLite rows, including deletions. Takes precedence over loadInitial. */
+  loadOriginal?: () => OldRows | undefined;
   loadInitial?: () => TaskList[] | undefined;
 }
 
 export function createListsSession(options: ListsOptions) {
   const local = documents(options.namespace ?? "lists");
-  const pending: { key: string; write: DocumentWrite }[] = [];
-  const failedScopes = new Set<string>();
-  let observed: DocumentVersion | undefined;
+  const draining = new Map<string, ListsStore>();
+  let store: ListsStore | undefined;
+  let sync: ReturnType<typeof connectLists>;
+  let node = "";
+  const editing = signal<Task | undefined>(undefined);
+  const account = signal(false);
+  let removedLists: string[] = [],
+    removedTasks: string[] = [];
   const lists = signal<TaskList[]>([]);
   const scope = signal("");
   const failed = signal(false);
@@ -31,6 +39,7 @@ export function createListsSession(options: ListsOptions) {
   const priority = signal("");
   const expanded = signal(true);
   const uiState = () => [
+    account.value,
     lists.value,
     scope.value,
     failed.value,
@@ -44,14 +53,15 @@ export function createListsSession(options: ListsOptions) {
     expanded.value,
   ];
   let lastUi = uiState();
-  function finishPoll(changed: boolean) {
+  function finishPoll() {
     const next = uiState();
     const dirty = next.some((value, index) => value !== lastUi[index]);
     lastUi = next;
-    return changed || dirty;
+    return dirty;
   }
 
   function reset() {
+    editing.value = undefined;
     mode.value = "";
     draft.value = "";
     name.value = "";
@@ -68,60 +78,77 @@ export function createListsSession(options: ListsOptions) {
     draft.value = "";
   }
 
+  function target(key: string) {
+    if (!key.startsWith("owner-") || options.syncEnabled?.() === false) return undefined;
+    const current = signedInAccount();
+    return current && key === "owner-" + current.owner ? current : undefined;
+  }
+
   function pollLists(): boolean {
     const key = options.scope() ?? "";
-    let changed = false;
     if (scope.value !== key) {
+      sync?.stop();
+      sync = undefined;
+      if (store && !store.saved() && store.state()) draining.set(scope.value, store);
       reset();
       lists.value = [];
       scope.value = key;
-      observed = undefined;
-      failed.value = failedScopes.has(key);
-      changed = true;
-    }
-    for (let index = pending.length - 1; index >= 0; index--) {
-      const { key: writeScope, write } = pending[index];
-      if (write.done()) {
-        pending.splice(index, 1);
-      } else if (write.failed() || write.conflict()) {
-        pending.splice(index, 1);
-        failedScopes.add(writeScope);
-        if (writeScope === key) {
-          failed.value = true;
-          changed = true;
-        }
-      }
-    }
-    if (!key || failed.value || observed !== undefined) {
-      return finishPoll(changed);
-    }
-    if (local.failed()) {
-      failed.value = true;
-      return finishPoll(true);
-    }
-    if (!local.ready() || pending.length) {
-      return finishPoll(changed);
-    }
-    const read = local.read(key);
-    const entries = read.missing
-      ? options.loadInitial
-        ? options.loadInitial()
-        : []
-      : read.ok
-        ? decodeLists(read.text)
+      failed.value = false;
+      store = key
+        ? (draining.get(key) ??
+          createListsStore(
+            local,
+            key,
+            options.loadOriginal ?? (() => ({ lists: [], tasks: [] })),
+            options.loadOriginal ? undefined : options.loadInitial,
+          ))
         : undefined;
-    if (!entries) {
-      failed.value = true;
-      return finishPoll(true);
+      draining.delete(key);
     }
-    observed = read.missing ? { missing: true } : { text: read.text };
-    lists.value = entries.length
-      ? entries
-      : [{ id: "inbox", name: "", tasks: [] }];
-    if (read.missing && entries.length) {
-      save(entries, false);
+    for (const [id, old] of draining) {
+      if (old.poll() !== "failed" && old.saved()) draining.delete(id);
     }
-    return finishPoll(true);
+    const active = store;
+    const ready = active?.poll();
+    failed.value = ready === "failed";
+    account.value = key.startsWith("owner-");
+    const remote = ready === "ok" ? target(key) : undefined;
+    if (sync && (remote?.node !== node || sync.due() === Infinity)) {
+      sync.stop();
+      sync = undefined;
+    }
+    if (active && ready === "ok") {
+      if (remote && !sync) {
+        node = remote.node;
+        sync = connectLists(
+          remote,
+          active,
+          () =>
+            active === store &&
+            options.scope() === key &&
+            target(key)?.node === remote.node,
+        );
+      }
+      sync?.frame();
+      lists.value = active.lists();
+    }
+    return finishPoll();
+  }
+
+  function writable(key: string) {
+    return (
+      !!key &&
+      key === scope.value &&
+      key === options.scope() &&
+      !failed.value &&
+      !!store?.state()
+    );
+  }
+
+  function saved() {
+    if (store) lists.value = store.lists();
+    undo.value = undefined;
+    if (target(scope.value)?.node === node) sync?.request();
   }
 
   function save(
@@ -129,35 +156,35 @@ export function createListsSession(options: ListsOptions) {
     deleting: boolean,
     expectedScope = scope.value,
   ): boolean {
-    if (
-      !observed ||
-      !scope.value ||
-      scope.value !== expectedScope ||
-      scope.value !== options.scope() ||
-      failed.value
-    ) {
-      return false;
-    }
-    const text = JSON.stringify({ version: 1, lists: next });
-    const write = local.writeIf(scope.value, text, observed);
-    if (!write || write.failed()) {
+    if (!store || !writable(expectedScope)) return false;
+    const before = lists.value;
+    if (!store.change(next)) {
       failed.value = true;
       return false;
     }
-    pending.push({ key: scope.value, write });
-    observed = { text };
-    undo.value = deleting ? lists.value : undefined;
-    lists.value = next;
+    saved();
+    if (deleting) {
+      const kept = new Set(next.flatMap((list) => list.tasks.map((task) => task.id)));
+      removedLists = before
+        .filter((list) => !next.some((item) => item.id === list.id))
+        .map((list) => list.id);
+      removedTasks = before.flatMap((list) =>
+        list.tasks.filter((task) => !kept.has(task.id)).map((task) => task.id),
+      );
+      undo.value = before;
+    }
     return true;
+  }
+
+  function undoDeletion(key: string) {
+    if (undo.value && writable(key) && store?.bringBack(removedLists, removedTasks))
+      saved();
   }
 
   /** Adds the lists of a backup in one write, which listWriteResult settles. Returns how
       many entries came in, or undefined when this account cannot take them now. */
-  function importLists(
-    from: TaskList[],
-    expectedScope: string,
-  ): number | undefined {
-    if (!observed || expectedScope !== scope.value) {
+  function importLists(from: TaskList[], expectedScope: string): number | undefined {
+    if (!writable(expectedScope)) {
       return undefined;
     }
     const { lists: merged, added } = mergeLists(lists.value, from);
@@ -173,7 +200,7 @@ export function createListsSession(options: ListsOptions) {
     if (failed.value) {
       return "failed";
     }
-    return pending.length ? "" : success;
+    return store?.saved() && store.state() ? success : "";
   }
 
   return {
@@ -188,6 +215,9 @@ export function createListsSession(options: ListsOptions) {
     note,
     priority,
     expanded,
+    account,
+    editing,
+    undoDeletion,
     choose,
     pollLists,
     save,

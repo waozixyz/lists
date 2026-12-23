@@ -7,7 +7,7 @@ import {
   Checkbox,
   ListItemButton,
   Alert,
-  LinearProgress
+  LinearProgress,
 } from "ziran/mui/material";
 import { randomId } from "ziran";
 import { Settings2 } from "ziran/icons/lucide-react";
@@ -27,10 +27,7 @@ function taskPriority(title: string) {
     : "";
 }
 
-export function ListsView(props: {
-  session: ListsSession;
-  locale: number;
-}) {
+export function ListsView(props: { session: ListsSession; locale: number }) {
   const {
     lists,
     scope,
@@ -45,7 +42,7 @@ export function ListsView(props: {
     expanded,
     choose,
     pollLists,
-    save: write
+    save: write,
   } = props.session;
   const renderScope = scope.value;
   const save = (next: TaskList[], deleting: boolean) =>
@@ -73,7 +70,7 @@ export function ListsView(props: {
   function replace(next: Task[], deleting: boolean) {
     return save(
       data.map((item) => (item.id === active.id ? { ...item, tasks: next } : item)),
-      deleting
+      deleting,
     );
   }
   function add() {
@@ -99,6 +96,7 @@ export function ListsView(props: {
     }
   }
   function edit(task: Task) {
+    props.session.editing.value = task;
     const prefix = taskPriority(task.title);
     name.value = prefix ? task.title.slice(4) : task.title;
     note.value = task.note;
@@ -109,14 +107,22 @@ export function ListsView(props: {
     if (!name.value.trim()) {
       return;
     }
-    const title =
-      (priority.value ? "(" + priority.value + ") " : "") + name.value.trim();
+    const title = (priority.value ? "(" + priority.value + ") " : "") + name.value.trim();
     if (
       replace(
         tasks.map((item) =>
-          item.id === task.id ? { ...task, title, note: note.value.trim() } : item
+          item.id === task.id
+            ? {
+                ...item,
+                title: title === props.session.editing.value?.title ? item.title : title,
+                note:
+                  note.value === props.session.editing.value?.note
+                    ? item.note
+                    : note.value.trim(),
+              }
+            : item,
         ),
-        false
+        false,
       )
     ) {
       mode.value = "";
@@ -173,7 +179,7 @@ export function ListsView(props: {
                 if (
                   replace(
                     tasks.filter((item) => item.id !== task.id),
-                    true
+                    true,
                   )
                 ) {
                   mode.value = "";
@@ -211,7 +217,7 @@ export function ListsView(props: {
           onChange={(_, done: boolean) =>
             replace(
               tasks.map((item) => (item.id === task.id ? { ...item, done } : item)),
-              false
+              false,
             )
           }
         />
@@ -321,12 +327,7 @@ export function ListsView(props: {
               color="error"
               onClick={() => {
                 const keep = data.filter((item) => item.id !== active.id);
-                if (
-                  save(
-                    keep.length ? keep : [{ id: "inbox", name: "", tasks: [] }],
-                    true
-                  )
-                ) {
+                if (save(keep, true)) {
                   choose("");
                 }
               }}
@@ -398,18 +399,17 @@ export function ListsView(props: {
         <Button
           variant="outlined"
           onClick={() => {
-            const before = undo.value;
-            if (before) {
-              save(before, false);
-            }
+            props.session.undoDeletion(renderScope);
           }}
         >
           {text("elist_undo")}
         </Button>
       ) : undefined}
-      <Typography className="mui-text-secondary" variant="caption">
-        {text("local_lists")}
-      </Typography>
+      {props.session.account.value ? undefined : (
+        <Typography className="mui-text-secondary" variant="caption">
+          {text("local_lists")}
+        </Typography>
+      )}
     </section>
   );
 }

@@ -40,17 +40,21 @@ function missing<T extends { id: string }>(from: T[], here: T[]): T[] {
 /** Adds what is missing here. Lists carry no times, so what is here stays as it is. */
 export function mergeLists(here: TaskList[], from: TaskList[]) {
   const lists = untouched(here) && from.length ? [] : here;
+  // A task has one account-wide id, including after a move to another list.
+  const known = new Set(
+    lists.flatMap((list) => list.tasks.map((item) => item.id)),
+  );
+  const newTasks = (items: Task[]) =>
+    items.filter((item) => !known.has(item.id) && known.add(item.id));
   let added = 0;
   const merged = lists.map((list): TaskList => {
     const other = from.find((item) => item.id === list.id);
-    const tasks: Task[] = other ? missing(other.tasks, list.tasks) : [];
+    const tasks: Task[] = other ? newTasks(other.tasks) : [];
     added += tasks.length;
-    return tasks.length
-      ? { ...list, tasks: [...list.tasks, ...tasks] }
-      : list;
+    return tasks.length ? { ...list, tasks: [...list.tasks, ...tasks] } : list;
   });
   for (const list of missing(from, lists)) {
-    const tasks = missing(list.tasks, []);
+    const tasks = newTasks(list.tasks);
     added += 1 + tasks.length;
     merged.push({ ...list, tasks });
   }

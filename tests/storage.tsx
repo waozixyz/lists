@@ -1,3 +1,4 @@
+import "./backup";
 import { print } from "ziran";
 import { createListsSession } from "../session";
 import type { TaskList } from "../model";
@@ -55,19 +56,22 @@ function frame() {
     phase === 3 &&
     session.listWriteResult("account-a", "ok") === "ok"
   ) {
-    stale.save(document("Stale overwrite"), false);
+    const tick = document("Original");
+    tick[0].tasks[0].done = true;
+    stale.save(tick, false);
     phase = 4;
-  } else if (phase === 4 && stale.failed.value) {
+  } else if (phase === 4 && stale.listWriteResult("account-a", "ok") === "ok") {
     check(
-      stale.listWriteResult("account-a", "ok") === "failed",
-      "stale revision conflict reported",
+      stale.lists.value[0].tasks[0].done &&
+        stale.lists.value[0].tasks[0].title === "Latest",
+      "second window merges tick with rename",
     );
     user = "account-b";
     phase = 5;
   } else if (phase === 5 && ready(stale)) {
     check(
       !stale.failed.value && stale.lists.value[0].tasks.length === 0,
-      "prior account failure does not poison second account",
+      "prior account change does not poison second account",
     );
     check(
       !stale.save(document("Wrong account"), false, "account-a"),
@@ -131,10 +135,21 @@ function frame() {
         session.lists.value[0].tasks[0].title === "Detached save",
       "backup adds and keeps",
     );
-    print("LISTS_STORAGE_COMPLETE");
+    check(session.save([], true), "delete all lists");
+    session.undoDeletion("account-a");
+    check(
+      session.lists.value[0].tasks[0].title === "Detached save",
+      "undo last list",
+    );
     phase = 12;
+  } else if (
+    phase === 12 &&
+    session.listWriteResult("account-a", "ok") === "ok"
+  ) {
+    print("LISTS_STORAGE_COMPLETE");
+    phase = 13;
   }
-  return phase < 12;
+  return phase < 13;
 }
 export default (
   <window title="Lists storage regression" w={300} h={200}>

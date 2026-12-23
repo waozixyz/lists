@@ -26,7 +26,10 @@
     "ziran/mui": "b0904a47ed06b90a7aa23d5a98416b68660e6af3",
     "ziran/i18n": "f9c2c9d2f9743c4356a94001fb1d0ea0f28f2e3b",
     "ziran/json": "eeab1d23fc428966ab54df074cdafdb57102e0e8",
-    "ziran/icons": "13943ad7530606ea4942c8f2b2ad71f39f20aa43"
+    "ziran/icons": "13943ad7530606ea4942c8f2b2ad71f39f20aa43",
+    "ziran/sync": "5ebc9eb4b0a0104247c7970a18095eb230d36cce",
+    "ziran/text": "c9e4dc846f76b61e54428ab8efa39a501cc40df9",
+    "ziran/time": "3c3536df907e8d25736bb3f279f9fdc40c7947c9"
   },
   "assets": [
     "view.css",
