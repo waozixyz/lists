@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory() as folder:
     env.update(MESH_ADDR='127.0.0.1:18743', MESH_DB=str(root / 'mesh.db'),
                MESH_NODE_IDENTITY_KEY_FILE=str(root / 'node.key'), MESH_TOKEN_SECRET_HEX=os.urandom(32).hex(),
                MESH_LAN_ONLY='1', MESH_LAN_NETWORKS='127.0.0.1/8', MESH_BASE_URL='http://127.0.0.1:18743',
+               MESH_BTC_RATE_REFRESH_ENABLED='0', MESH_XMR_RATE_REFRESH_ENABLED='0',
                MESH_LAN_DISCOVERY='0', MESH_NODE_SYNC_INTERVAL_SECONDS='0', NO_PROXY='*', no_proxy='*')
     with subprocess.Popen([mesh], cwd=root, env=env) as node:
         try:

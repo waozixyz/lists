@@ -334,17 +334,22 @@ function take(
   if (first) {
     waitAll(state);
   }
+  // A returned record can be an older client's competing edit. Merge against
+  // the original base before clearing acknowledgements for unopposed writes.
+  const received = new Set<string>();
+  for (const remote of records) {
+    const row = remoteRow(remote);
+    if (row !== undefined) {
+      received.add(remote.collection + "/" + remote.id);
+      takeRow(state, remote.collection === taskCollection, row);
+    }
+  }
   for (const { collection, id, sequence } of sent) {
+    if (received.has(collection + "/" + id)) continue;
     const rows = rowsOf(state, collection === taskCollection),
       row = rows.get(id);
     if (row !== undefined && row.waits === sequence) {
       rows.set(id, plain(row));
-    }
-  }
-  for (const remote of records) {
-    const row = remoteRow(remote);
-    if (row !== undefined) {
-      takeRow(state, remote.collection === taskCollection, row);
     }
   }
   keepLists(state, now());

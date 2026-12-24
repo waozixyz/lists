@@ -109,6 +109,12 @@ export function main() {
     }
     return { store, round, task: () => store.lists()[0].tasks[0] };
   }
+  // Two independent first starts from the same pre-record document.
+  const other = documents("lists-device-c");
+  wait(() => other.ready(), "other storage");
+  const copy = other.write(scope, JSON.stringify({ version: 1, lists: initial }));
+  wait(() => copy?.done() === true, "other version one");
+  const c = device("c");
   const b = device("b");
   b.round();
   check(!b.task(), "paused changes stay local");
@@ -122,14 +128,16 @@ export function main() {
   paused.pollLists();
   b.round();
   check(b.task()?.note === "Ripe", "resumed from profile");
-  const a = device("a");
+  c.round();
+  b.round();
+  check(b.store.lists().length === 1 && b.store.lists()[0].tasks.length === 1 &&
+    c.task().id === "one" && c.task().note === "Ripe", "two first starts retain one task");
+  let a = device("a");
   check(
     a.task().note === "Ripe" &&
       a.store.sync("another-node").uploads(1).writes.length === 0,
     "restart downloads before upload",
   );
-  a.round();
-  b.round();
   check(b.task()?.note === "Ripe", "encrypted account round trip");
   a.store.change([{ ...a.store.lists()[0], tasks: [{ ...a.task(), done: true }] }]);
   b.store.change([{ ...b.store.lists()[0], tasks: [{ ...b.task(), title: "Apple" }] }]);
@@ -142,6 +150,19 @@ export function main() {
       JSON.stringify(a.store.lists()) === JSON.stringify(b.store.lists()),
     "offline tick and rename converge",
   );
+  a.store.change([{ ...a.store.lists()[0], tasks: [{ ...a.task(), note: "Green" }] }]);
+  b.store.change([{ ...b.store.lists()[0], tasks: [{ ...b.task(), done: false }] }]);
+  const aborted = a.store.sync(node).startSync().exchange;
+  check(aborted?.request().writes.length === 1, "interrupted send selected edit");
+  wait(() => a.store.poll() === "ok" && a.store.saved(), "pending edit persisted");
+  const resumed = device("a");
+  resumed.round();
+  b.round();
+  resumed.round();
+  check(!resumed.task().done && resumed.task().note === "Green" &&
+    JSON.stringify(resumed.store.lists()) === JSON.stringify(b.store.lists()),
+    "reverse order converges after restart before acknowledgement");
+  a = resumed;
   b.store.change([]);
   b.round();
   a.round();
@@ -150,5 +171,42 @@ export function main() {
   b.round();
   a.round();
   check(guest.lists.value[0].tasks[0].note === "", "guest isolation");
-  check(a.task()?.title === "Apple" && a.task().done, "undo propagates");
+  check(a.task()?.title === "Apple" && !a.task().done, "undo propagates");
+  a.store.change([]);
+  b.store.change([{ ...b.store.lists()[0], tasks: [b.task(), { ...b.task(), id: "two" }] }]);
+  a.round();
+  b.round();
+  a.round();
+  check(a.store.lists()[0].name === "Groceries" && a.task()?.id === "two" &&
+    JSON.stringify(a.store.lists()) === JSON.stringify(b.store.lists()),
+    "adding a task keeps a concurrently deleted list reachable");
+
+  // Simulate the 2.1.62 wire format on a response to a pending upload.
+  const before = a.store.state()?.tasks.get("two");
+  if (!before) throw new Error("missing task");
+  a.store.change([{ ...a.store.lists()[0], tasks: [{ ...a.task(), done: true }] }]);
+  const adapter = a.store.sync(node);
+  const sent = adapter.startSync().exchange;
+  if (!sent) throw new Error("missing exchange");
+  const request = sent.request();
+  const pending = request.writes[0];
+  const remote = {
+    collection: pending.collection, id: before.id, deleted_at: 0,
+    updated_at: pending.updated_at + 1000,
+    document: JSON.stringify({ id: before.id, list_id: before.list_id, title: "Old client",
+      sort_order: before.sort_order, comment: before.comment, done: 0 }),
+  };
+  check(sent.stage("", { version: request.since + 1, cursor: "", records: [remote] }) === "ok",
+    "stage old client response");
+  wait(() => sent.finish() === "ok", "older client save");
+  check(a.task().done && a.task().title === "Old client" && adapter.uploads(1).writes.length === 1,
+    "old client rename during upload retains tick and queues merged record");
+  const switched = a.store.sync("another-node");
+  const pull = switched.startSync().exchange;
+  if (!pull) throw new Error("missing new node exchange");
+  check(!pull.request().writes.length && pull.stage("", { version: 0, cursor: "", records: [] }) === "ok",
+    "switch pulls before upload");
+  wait(() => pull.finish() === "ok", "switch save");
+  check(switched.uploads(10).writes.length === 3 && !adapter.uploads(10).writes.length,
+    "new node gets live records and deletion, old cursor invalidated");
 }
