@@ -68,6 +68,7 @@ export function mergeLists(here: TaskList[], from: TaskList[]) {
 }
 
 /** Version 1 has visible lists only. Version 2 carries the clocks of live records. */
+export type { OldRows } from "./records";
 export type ListsBackup = TaskList[] | OldRows;
 
 export function writeListsArchive(state: ListsState): string {

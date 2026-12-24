@@ -34,7 +34,7 @@ import {
 /** So much goes into one request: as many records as Entity seals for one, and no more
     text than three of the largest ones have. */
 const largestDocument = 131056;
-const recordsAtOnce = 16;
+const recordsAtOnce = 200;
 const bytesAtOnce = 3 * largestDocument;
 
 export function acceptsLists(collection: string): boolean {
@@ -239,14 +239,14 @@ export function createListsStore(
       return writes;
     }
 
-    function startSync(upload = true): ReturnType<AccountSyncStore["startSync"]> {
+    function startSync(upload = true, limit = recordsAtOnce): ReturnType<AccountSyncStore["startSync"]> {
       const current = state;
       if (current === undefined || failed) {
         return { status: failed ? "failed" : "unavailable", exchange: undefined };
       }
       const first = version() === undefined,
         since = version() ?? 0,
-        writes = upload && !first ? selected(current, recordsAtOnce) : [],
+        writes = upload && !first ? selected(current, Math.min(limit, recordsAtOnce)) : [],
         inbox = createInbox(since);
       if (inbox === undefined) {
         return { status: "failed", exchange: undefined };

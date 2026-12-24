@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sync large lists in fewer requests and reduce the batch if the server refuses it.
 - Sync lists and tasks across signed-in devices and keep edits on this device while sync is paused.
 - Keep independent offline edits and avoid duplicates when two devices migrate the same lists.
 - Preserve field timestamps in backups and let you choose whether to restore deleted entries.
