@@ -1,6 +1,7 @@
 import { print } from "ziran";
 import {
   takeOver,
+  changed, joinRows,
   changeLists,
   shownLists,
   takeRow,
@@ -67,3 +68,21 @@ check(
     shownLists(read.state)[0].tasks.length === 2,
   "undo preserves later changes",
 );
+
+const duplicates = [visible[0], visible[0], { ...visible[0], id: "inbox:duplicate:1" }];
+const first = takeOver(duplicates, old, 200);
+const second = takeOver(duplicates, old, 201);
+check(first.lists.size === 3 && first.tasks.size === 5 &&
+  JSON.stringify(shownLists(first)) === JSON.stringify(shownLists(second)),
+  "duplicate ids are repaired identically on two first starts");
+const blank = takeOver(undefined, { lists: [{ ...list, title: "", updated_at: 99 }], tasks: [] }, 100);
+takeRow(blank, false, list);
+check(shownLists(blank)[0].name === "Home", "generated inbox never erases a name");
+const reverted = changed(changed(task, { done: true }, 20, 0), { done: false }, 30, 0);
+const renamed = changed(task, { title: "Apple" }, 40, 0);
+const final = joinRows(joinRows(reverted, renamed), changed(task, { done: true }, 25, 0));
+check(!final.done && final.title === "Apple", "intermediate tick cannot undo later revert");
+const removed = changed(task, {}, 35, 35);
+check(joinRows(removed, renamed).deleted_at === 0 && joinRows(renamed, removed).deleted_at === 0 &&
+  joinRows(reverted, removed).deleted_at === 35 && joinRows(removed, reverted).deleted_at === 35,
+  "later edit or deletion wins in both orders");

@@ -1,4 +1,4 @@
-import { parseJson, randomId } from "ziran";
+import { parseJson } from "ziran";
 import { isObject } from "ziran/json/json";
 import { formatUtc } from "ziran/time/utc";
 import type { RemoteWrite } from "ziran/sync/inbox";
@@ -167,11 +167,18 @@ export function joinRows<T extends Row>(here: T, there: T): T {
       other = timeOf(theirs, name);
     return own > other || (own === other && text(here[name]) > text(there[name]));
   });
-  if (!differ.length) return later ? here : there;
-  if (!kept.length && !later) return there;
-  if (kept.length === differ.length && later) {
-    return here;
+  // Even an unchanged value can have a newer clock (an edit and a revert).
+  // Keep it so an intermediate version cannot undo that revert on a later pull.
+  const fields = names(here, there);
+  if (!kept.length && !later &&
+      fields.every((name) => timeOf(theirs, name) >= timeOf(mine, name))) {
+    if (here.base !== undefined && there.times === undefined) {
+      return { ...there, times: JSON.stringify(theirs) } as unknown as T;
+    }
+    return there;
   }
+  if (kept.length === differ.length && later &&
+      fields.every((name) => timeOf(mine, name) >= timeOf(theirs, name))) return here;
   const result: Record<string, unknown> = { ...there };
   const times: Times = {
     at: Math.max(mine.at, theirs.at) + 1,
@@ -501,7 +508,9 @@ export function takeOver(
 ): ListsState {
   const state = emptyState();
   for (const row of old.lists) {
-    state.lists.set(row.id, row);
+    state.lists.set(row.id, row.id === inbox && !row.title && !row.times
+      ? { ...row, times: JSON.stringify({ at: row.updated_at, rest: row.updated_at, title: 0 }) }
+      : row);
   }
   for (const row of old.tasks) {
     state.tasks.set(row.id, row);
@@ -509,27 +518,36 @@ export function takeOver(
   if (lists !== undefined) {
     changeLists(state, shownLists(state), distinct(lists), now, 0);
   }
+  keepLists(state, now);
   return state;
 }
 
 /** Earlier versions never checked that an id is used once. */
 function distinct(lists: TaskList[]): TaskList[] {
-  const known = new Set<string>();
-  const own = (id: string): string => {
-    const next = known.has(id) ? randomId() : id;
-    known.add(next);
-    return next;
-  };
-  const seen = new Set<string>();
-  return lists.map((entry): TaskList => {
-    const id = seen.has(entry.id) ? randomId() : entry.id;
-    seen.add(id);
-    return {
-      id,
-      name: entry.name,
-      tasks: entry.tasks.map((task): Task => ({ ...task, id: own(task.id) })),
+  // First starts on two devices must assign the same ids to duplicate occurrences.
+  function unique(ids: string[]) {
+    const reserved = new Set(ids);
+    const used = new Set<string>();
+    const counts = new Map<string, number>();
+    return (id: string) => {
+      let key = id;
+      let n = counts.get(id) ?? 0;
+      while (used.has(key) || (key !== id && reserved.has(key))) {
+        const suffix = ":duplicate:" + (++n);
+        key = id.slice(0, 160 - suffix.length) + suffix;
+      }
+      counts.set(id, n);
+      used.add(key);
+      return key;
     };
-  });
+  }
+  const listId = unique(lists.map((entry) => entry.id));
+  const taskId = unique(lists.flatMap((entry) => entry.tasks.map((task) => task.id)));
+  return lists.map((entry): TaskList => ({
+    id: listId(entry.id),
+    name: entry.name,
+    tasks: entry.tasks.map((task): Task => ({ ...task, id: taskId(task.id) })),
+  }));
 }
 
 function whole(value: unknown): value is number {
@@ -625,7 +643,7 @@ function readRows(value: unknown, task: boolean): Map<string, Row> | undefined {
     const row = isObject(entry)
       ? readRow(entry, task, entry.updated_at as number, entry.deleted_at as number)
       : undefined;
-    if (row === undefined) {
+    if (row === undefined || rows.has(row.id)) {
       return undefined;
     }
     rows.set(row.id, row);

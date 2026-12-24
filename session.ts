@@ -4,7 +4,8 @@ import { connectLists, signedInAccount } from "./account";
 import { createListsStore, type ListsStore } from "./store";
 import type { OldRows } from "./records";
 import type { Task, TaskList } from "./model";
-import { mergeLists } from "./backup";
+import { now } from "ziran/time/time";
+import { planLists, writeListsArchive, type ListsBackup } from "./backup";
 
 export interface ListsOptions {
   /** Undefined while the host account is unavailable. */
@@ -181,14 +182,28 @@ export function createListsSession(options: ListsOptions) {
       saved();
   }
 
-  /** Adds the lists of a backup in one write, which listWriteResult settles. Returns how
-      many entries came in, or undefined when this account cannot take them now. */
-  function importLists(from: TaskList[], expectedScope: string): number | undefined {
-    if (!writable(expectedScope)) {
-      return undefined;
+  function exportLists(key: string): string | undefined {
+    const state = writable(key) ? store?.state() : undefined;
+    return state && writeListsArchive(state);
+  }
+
+  function previewLists(from: ListsBackup, key: string) {
+    const state = writable(key) ? store?.state() : undefined;
+    if (!state) return undefined;
+    const { deleted, added } = planLists(state, from, false, now());
+    return { deleted, added };
+  }
+
+  /** One conditional write, settled by listWriteResult. */
+  function importLists(from: ListsBackup, key: string, restore = false): number | undefined {
+    const state = writable(key) ? store?.state() : undefined;
+    if (!state || !store) return undefined;
+    const { next, added } = planLists(state, from, restore, now());
+    if (added) {
+      if (!store.replace(next)) return undefined;
+      saved();
     }
-    const { lists: merged, added } = mergeLists(lists.value, from);
-    return !added || save(merged, false, expectedScope) ? added : undefined;
+    return added;
   }
 
   /** Resolve a host request only after its document write settles. */
@@ -221,6 +236,8 @@ export function createListsSession(options: ListsOptions) {
     choose,
     pollLists,
     save,
+    exportLists,
+    previewLists,
     importLists,
     listWriteResult,
   };

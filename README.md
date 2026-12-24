@@ -15,8 +15,21 @@ on for signed-in accounts. A pause stops the network client. Local writes and
 `loadInitial` still imports visible lists into an empty document. For migrations
 with legacy timestamps, pass `loadOriginal` instead. It returns `OldRows` with
 `lists` and `tasks`, including deleted rows, using Unix seconds. Lists compares
-those rows with the existing version 1 document on first open. The version 1
-backup API still adds missing entries and preserves current tasks by id.
+those rows with the existing version 1 document on first open. Use an empty
+pair of arrays for a missing database and `undefined` for a read failure. Include
+`id`, `title`, `sort_order`, `updated_at`, `deleted_at` and, on tasks, `list_id`,
+`comment` and boolean `done`. Preserve the owner check in the host.
+
+For `lists/lists.json` use `session.exportLists(key)` and fail the export if it
+returns `undefined`. Version 2 stores only live rows with their field clocks.
+`readListsArchive(text)` from `waozi/lists/backup` returns `ListsBackup` for
+versions 1 and 2. Existing `TaskList[]` imports are accepted directly.
+`listsInBackup(data)` counts the entries. Add `session.previewLists(data, key)`'s
+`deleted` count to the restore prompt. Call `session.importLists(data, key,
+restore)` and settle with `session.listWriteResult(key, "done")`. Preview and
+import return `undefined` when the scope is unavailable. By default a deletion
+wins against an older backup. Version 1 has no timestamps and only adds missing
+entries. `writeListsBackup` and `readListsBackup` remain the version 1 helpers.
 
 Run synthetic checks with a local Mesh binary at `../mesh-server/mesh`.
 

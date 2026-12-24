@@ -1,4 +1,5 @@
 import "./backup";
+import { readListsArchive } from "../backup";
 import { print } from "ziran";
 import { createListsSession } from "../session";
 import type { TaskList } from "../model";
@@ -135,7 +136,14 @@ function frame() {
         session.lists.value[0].tasks[0].title === "Detached save",
       "backup adds and keeps",
     );
+    const text = session.exportLists("account-a");
+    const data = readListsArchive(text ?? "");
+    if (!data) throw new Error("FAIL Lists session archive");
+    check(!session.exportLists("account-b") && !session.previewLists(data, "account-b"),
+      "backup preview and export reject stale scope");
     check(session.save([], true), "delete all lists");
+    check(session.previewLists(data, "account-a")?.deleted === 3 &&
+      session.importLists(data, "account-a", false) === 0, "backup respects deleted rows");
     session.undoDeletion("account-a");
     check(
       session.lists.value[0].tasks[0].title === "Detached save",

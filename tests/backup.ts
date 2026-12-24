@@ -1,7 +1,9 @@
+import { changeLists, shownLists, takeOver } from "../records";
 import "./records";
 import { print } from "ziran";
 import {
   countLists,
+  readListsArchive, writeListsArchive, planLists, listsInBackup,
   mergeLists,
   readListsBackup,
   writeListsBackup,
@@ -84,3 +86,24 @@ check(
   )?.length === 1,
 );
 print("PASS Lists backup");
+
+const original = takeOver(lists, { lists: [], tasks: [] }, 100);
+const archive = writeListsArchive(original);
+const data = readListsArchive(archive);
+if (!data) throw new Error("FAIL Lists archive");
+check("no device metadata", !archive.includes("waits") && !archive.includes("base"));
+check("counts current archive", listsInBackup(data).tasks === 3);
+const fresh = planLists(takeOver(undefined, { lists: [], tasks: [] }, 101), data, false, 102);
+check("archive order and clocks", writeListsBackup(shownLists(fresh.next)) === text &&
+  fresh.next.tasks.get("1")?.updated_at === 100);
+check("repeat archive", !planLists(fresh.next, data, false, 103).added);
+changeLists(original, lists, lists.slice(1), 110);
+for (const source of [data, readListsArchive(text)]) {
+  if (!source) throw new Error("FAIL Lists archive read");
+  const skip = planLists(original, source, false, 111);
+  const restore = planLists(original, source, true, 111);
+  check("respect local deletion", skip.deleted === 3 && !skip.added && !restore.next.tasks.get("1")?.deleted_at);
+  check("explicit restore", restore.added === 3 && restore.next.tasks.get("1")?.done === true &&
+    restore.next.tasks.get("1")?.updated_at === 111 && original.tasks.get("1")?.deleted_at === 110);
+}
+check("invalid archive", !readListsArchive('{"version":2,"lists":[],"tasks":[{}]}'));
