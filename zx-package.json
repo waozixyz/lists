@@ -21,8 +21,8 @@
     }
   },
   "dependencies": {
-    "waozi/entity": "8a954eb5961fba68725ea527e8ecceb76ecb1e58",
-    "ziran/storage": "4c190e477d836ab1942a790bbffad3e685ac4bed",
+    "waozi/entity": "abeab3db41cc320c931b61533c8498f5043db3a4",
+    "ziran/storage": "1f565c81357595fe4d0dc0b9b3926125250e50e7",
     "ziran/mui": "ff586b287fbeace975ab98a54a8751d5812a7fd6",
     "ziran/i18n": "f9c2c9d2f9743c4356a94001fb1d0ea0f28f2e3b",
     "ziran/json": "eeab1d23fc428966ab54df074cdafdb57102e0e8",
