@@ -13,7 +13,8 @@ export interface ListsOptions {
   namespace?: string;
   /** Read at each poll. Pausing only stops the network. */
   syncEnabled?: () => boolean;
-  /** Timestamped SQLite rows, including deletions. Takes precedence over loadInitial. */
+  /** Legacy rows in Unix seconds, including deletions. Takes precedence over loadInitial.
+      Return empty arrays for a missing database, undefined for a read failure. */
   loadOriginal?: () => OldRows | undefined;
   loadInitial?: () => TaskList[] | undefined;
 }
@@ -182,11 +183,13 @@ export function createListsSession(options: ListsOptions) {
       saved();
   }
 
+  /** Version 2 archive of live rows and field clocks, undefined for an unavailable scope. */
   function exportLists(key: string): string | undefined {
     const state = writable(key) ? store?.state() : undefined;
     return state && writeListsArchive(state);
   }
 
+  /** Counts additions and entries eligible for restoration in the host's restore prompt. */
   function previewLists(from: ListsBackup, key: string) {
     const state = writable(key) ? store?.state() : undefined;
     if (!state) return undefined;
@@ -194,7 +197,8 @@ export function createListsSession(options: ListsOptions) {
     return { deleted, added };
   }
 
-  /** One conditional write, settled by listWriteResult. */
+  /** Accepts version 1 lists or version 2 rows. RESTORE brings back entries deleted
+      since the backup. One conditional write, settled by listWriteResult. */
   function importLists(from: ListsBackup, key: string, restore = false): number | undefined {
     const state = writable(key) ? store?.state() : undefined;
     if (!state || !store) return undefined;
