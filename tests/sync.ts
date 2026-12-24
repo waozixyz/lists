@@ -86,7 +86,7 @@ export function main() {
     const store = createListsStore(storage, scope, () => ({ lists: [], tasks: [] }));
     wait(() => store.poll() === "ok", "device");
     const adapter = store.sync(node);
-    function round() {
+    function round(alongside?: () => void) {
       let complete = false;
       const client = accountSync(
         node,
@@ -101,6 +101,7 @@ export function main() {
         { accepts: acceptsLists },
       );
       wait(() => {
+        alongside?.();
         store.poll();
         client.frame();
         return complete && store.saved() && !adapter.uploads(1).writes.length;
@@ -119,6 +120,7 @@ export function main() {
   b.round();
   check(!b.task(), "paused changes stay local");
   enabled = true;
+  c.round(() => { paused.pollLists(); });
   wait(() => {
     paused.pollLists();
     const read = local.read(scope);
@@ -128,8 +130,6 @@ export function main() {
   paused.pollLists();
   b.round();
   check(b.task()?.note === "Ripe", "resumed from profile");
-  c.round();
-  b.round();
   check(b.store.lists().length === 1 && b.store.lists()[0].tasks.length === 1 &&
     c.task().id === "one" && c.task().note === "Ripe", "two first starts retain one task");
   let a = device("a");
@@ -153,7 +153,11 @@ export function main() {
   a.store.change([{ ...a.store.lists()[0], tasks: [{ ...a.task(), note: "Green" }] }]);
   b.store.change([{ ...b.store.lists()[0], tasks: [{ ...b.task(), done: false }] }]);
   const aborted = a.store.sync(node).startSync().exchange;
-  check(aborted?.request().writes.length === 1, "interrupted send selected edit");
+  if (!aborted) throw new Error("missing pending upload");
+  const outgoing = aborted.request();
+  check(outgoing.writes.length === 1 && aborted.stage("", {
+    version: outgoing.since + 1, cursor: "", records: outgoing.writes,
+  }) === "ok", "interrupted after staging upload response before local commit");
   wait(() => a.store.poll() === "ok" && a.store.saved(), "pending edit persisted");
   const resumed = device("a");
   resumed.round();
