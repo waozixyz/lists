@@ -439,7 +439,14 @@ export function changeLists(
     set(state, false, entry.id, { title: entry.name, sort_order }, now);
   }
   const kept = new Set<string>();
+  const unchanged = new Set<string>();
   for (const entry of next) {
+    // The editor replaces only the affected task arrays. A move replaces
+    // both ends, so the kept/deleted comparison can skip untouched lists.
+    if (before.get(entry.id)?.tasks === entry.tasks) {
+      unchanged.add(entry.id);
+      continue;
+    }
     last = undefined;
     for (const task of entry.tasks) {
       kept.add(task.id);
@@ -461,6 +468,7 @@ export function changeLists(
   }
   // Tasks go before their list, so that another device never finds one without it.
   for (const entry of shown) {
+    if (unchanged.has(entry.id)) continue;
     for (const task of entry.tasks) {
       if (!kept.has(task.id)) {
         remove(state, true, task.id, removed);

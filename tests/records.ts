@@ -86,3 +86,18 @@ const removed = changed(task, {}, 35, 35);
 check(joinRows(removed, renamed).deleted_at === 0 && joinRows(renamed, removed).deleted_at === 0 &&
   joinRows(reverted, removed).deleted_at === 35 && joinRows(removed, reverted).deleted_at === 35,
   "later edit or deletion wins in both orders");
+
+const projects = ["p", "q", "r"].map(id => ({
+  id, name: id, tasks: [{ id: "t" + id, title: id, done: false, note: "" }]
+}));
+const moved = takeOver(projects, { lists: [], tasks: [] }, 100);
+const initial = shownLists(moved);
+const untouched = moved.tasks.get("tr");
+changeLists(moved, initial, [
+  { ...initial[0], tasks: [] },
+  { ...initial[1], tasks: [...initial[1].tasks, ...initial[0].tasks] },
+  { ...initial[2], name: "renamed" }
+], 110);
+check(moved.tasks.get("tr") === untouched && moved.tasks.get("tp")?.list_id === "q" &&
+  moved.tasks.get("tp")?.deleted_at === 0 && moved.lists.get("r")?.title === "renamed",
+  "moves and renames keep unrelated task arrays intact");
