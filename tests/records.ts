@@ -4,6 +4,7 @@ import {
   changed, joinRows,
   changeLists,
   shownLists,
+  taskFieldView,
   takeRow,
   writeState,
   readState,
@@ -101,3 +102,21 @@ changeLists(moved, initial, [
 check(moved.tasks.get("tr") === untouched && moved.tasks.get("tp")?.list_id === "q" &&
   moved.tasks.get("tp")?.deleted_at === 0 && moved.lists.get("r")?.title === "renamed",
   "moves and renames keep unrelated task arrays intact");
+
+const fieldState = takeOver(projects, { lists: [], tasks: [] }, 200);
+const beforeEdit = shownLists(fieldState);
+const edited = { ...beforeEdit[1].tasks[0], title: "Apple", note: "Green", done: true };
+const afterEdit = [beforeEdit[0], { ...beforeEdit[1], tasks: [edited] }, beforeEdit[2]];
+const projected = taskFieldView(beforeEdit, afterEdit);
+changeLists(fieldState, beforeEdit, afterEdit, 210);
+edited.note = "later draft";
+check(projected !== undefined && projected[0] === beforeEdit[0] && projected[2] === beforeEdit[2] &&
+  projected[1].tasks[0].note === "Green" && !beforeEdit[1].tasks[0].done &&
+  JSON.stringify(projected) === JSON.stringify(shownLists(fieldState)),
+  "field edits preserve untouched lists and isolate later drafts");
+check(taskFieldView(beforeEdit, beforeEdit.slice(1)) === undefined &&
+  taskFieldView(beforeEdit, [beforeEdit[2], beforeEdit[1], beforeEdit[0]]) === undefined &&
+  taskFieldView(beforeEdit, [{ ...beforeEdit[0], name: "new" }, beforeEdit[1], beforeEdit[2]]) === undefined &&
+  taskFieldView(beforeEdit, [{ ...beforeEdit[0], tasks: [] }, beforeEdit[1], beforeEdit[2]]) === undefined &&
+  taskFieldView(beforeEdit, beforeEdit.map((entry, i) => ({ ...entry, tasks: beforeEdit[(i + 1) % 3].tasks }))) === undefined,
+  "structural changes and equal-size moves require fresh task ordering");

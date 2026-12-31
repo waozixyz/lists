@@ -328,6 +328,29 @@ function follows(row: Row, previous: Row): boolean {
   );
 }
 
+/** A field edit keeps the current ordering. Keep the unaffected lists and
+    take a snapshot of changed tasks so later draft edits cannot alter it. */
+export function taskFieldView(shown: TaskList[], next: TaskList[]): TaskList[] | undefined {
+  if (shown.length !== next.length) return undefined;
+  const view = shown.slice();
+  for (let i = 0; i < shown.length; i++) {
+    const before = shown[i], after = next[i];
+    if (before.id !== after.id || before.name !== after.name) return undefined;
+    if (before.tasks === after.tasks) continue;
+    if (before.tasks.length !== after.tasks.length) return undefined;
+    const tasks: Task[] = [];
+    for (let j = 0; j < before.tasks.length; j++) {
+      const task = after.tasks[j];
+      if (task.id !== before.tasks[j].id) return undefined;
+      tasks.push(task === before.tasks[j] ? task : {
+        id: task.id, title: task.title, note: task.note, done: task.done,
+      });
+    }
+    view[i] = { id: before.id, name: before.name, tasks };
+  }
+  return view;
+}
+
 /** What is on screen: the lists and tasks that aren't deleted, in their order. */
 export function shownLists(state: ListsState): TaskList[] {
   const tasks = new Map<string, TaskRow[]>();

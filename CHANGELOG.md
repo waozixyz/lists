@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Editing a task skips unchanged tasks in other lists.
+- Editing a task keeps the other lists in place without rebuilding their rows.
 
 - Sync large lists in fewer requests and reduce the batch if the server refuses it.
 - Sync lists and tasks across signed-in devices and keep edits on this device while sync is paused.

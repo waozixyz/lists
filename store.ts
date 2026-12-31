@@ -24,6 +24,7 @@ import {
   takeOver,
   takeRow,
   taskCollection,
+  taskFieldView,
   waitAll,
   writeState,
   type ListsState,
@@ -142,9 +143,9 @@ export function createListsStore(
     changed();
   }
 
-  function changed() {
+  function changed(view?: TaskList[]) {
     revision++;
-    shown = state === undefined ? [] : shownLists(state);
+    shown = view ?? (state === undefined ? [] : shownLists(state));
   }
 
   function save() {
@@ -188,12 +189,12 @@ export function createListsStore(
     return failed ? "failed" : state === undefined ? "pending" : "ok";
   }
 
-  function edit(work: (state: ListsState) => void): boolean {
+  function edit(work: (state: ListsState) => void, view?: TaskList[]): boolean {
     if (state === undefined || failed) {
       return false;
     }
     work(state);
-    changed();
+    changed(view);
     save();
     return !failed;
   }
@@ -314,7 +315,10 @@ export function createListsStore(
     saved: () => writing === undefined && durable >= revision,
     lists: () => shown,
     revision: () => revision,
-    change: (next) => edit((held) => changeLists(held, shown, next, now())),
+    change: (next) => edit(
+      (held) => changeLists(held, shown, next, now()),
+      taskFieldView(shown, next),
+    ),
     bringBack: (lists, tasks) => edit((held) => bringBackRows(held, lists, tasks, now())),
     state: () => (failed ? undefined : state),
     replace: (next) =>
