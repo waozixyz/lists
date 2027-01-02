@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "ziran/assets": "4ad56c2b1acb5caa5717dd92d308a85a4ae99238",
-    "waozi/entity": "fef733f9ee32941d35edd4d321baf5058ef68bee",
+    "waozi/entity": "a88294ac23f7a328969b8132b6701f11878b806c",
     "ziran/storage": "121c51f2b0cf95d337eb26488c6c9b4293460701",
     "ziran/mui": "5949d4e6a59fb9e6c798e96c5383781d12498a49",
     "ziran/i18n": "6d61e5b4b01c765e2c3d60218d386d064cbab1ae",
